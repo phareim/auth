@@ -19,6 +19,13 @@ test('the Tufte apps get paper', () => {
   }
 })
 
+test('retired apps (dagbok, wiki, agora) are off the paper list', () => {
+  for (const app of ['dagbok', 'wiki', 'agora']) {
+    assert.equal(PAPER_APPS.includes(app), false, app)
+    assert.equal(themeFor({ redirect: `https://${app}.phareim.no/` }), 'neon', app)
+  }
+})
+
 test('everything else gets neon', () => {
   assert.equal(themeFor({}), 'neon')
   assert.equal(themeFor({ redirect: 'https://phareim.no/?theme=galaga' }), 'neon')

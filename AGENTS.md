@@ -7,7 +7,9 @@ binding. The README has the params, API, CORS rule and theme map.
 
 ## Commands
 
-- `npm test`: the pure rules in `lib/` (node --test, Node 22 type stripping)
+- `npm test`: the pure rules in `lib/`, then the server routes and the page
+  flow against a stand-in Reader (`tests/nitro.ts`): no build, no network
+  (node --test, Node 22 type stripping)
 - `npm run dev`: dev server on port 3050 (relays to the live Reader over the internet)
 - `npm run build`: production build into `.output/`
 
@@ -23,6 +25,7 @@ lib/                    safeRedirect, themeFor, corsOrigin (framework-free, test
 server/api/             sign-in, sign-up, sign-out, session: relays to Reader
 server/middleware/cors  CORS for /api/*
 server/utils/reader.ts  the service-binding call and the response relay
+tests/                  node --test; nitro.ts mounts the real server/ files on h3 with a stand-in Reader
 ```
 
 ## Rules

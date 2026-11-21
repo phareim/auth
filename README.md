@@ -31,8 +31,8 @@ The theme is picked on the server, so the first paint is right. A small
 toggle in the bottom-right corner flips it.
 
 - **paper** (the house Tufte look, light and dark by system setting) for
-  `reader`, `do`, `write`, `taste`, `dagbok`, `wiki`, `agora`, `inbox`,
-  `stats`, `health`, `chat`, `bil` and `15` (`<name>.phareim.no`).
+  `reader`, `do`, `write`, `taste`, `inbox`, `stats`, `health`, `chat`,
+  `bil` and `15` (`<name>.phareim.no`).
 - **neon** (phareim.no's pixel look, dark only) for everything else:
   phareim.no, the games, radio, jam, and no redirect at all.
 
@@ -54,9 +54,11 @@ Paper: `assets/css/tufte.css` is do-web's Tufte stylesheet and
 ## API
 
 All under `https://auth.phareim.no/api/`. Each call is relayed to Reader's
-`/api/auth/<same name>` with the JSON body, the browser's `cookie` header and
-`cf-connecting-ip`; Reader's status, JSON body and every `Set-Cookie` header
-come back unchanged. Errors are trimmed to `{ statusCode, statusMessage }`.
+`/api/auth/<same name>` with the body fields in the table (anything else in
+the body is dropped), the browser's `cookie` header and `cf-connecting-ip`;
+Reader's status, JSON body and every `Set-Cookie` header come back unchanged.
+Errors are trimmed to `{ statusCode, statusMessage }`; when Reader can't be
+reached or answers something that isn't JSON, the answer is a 502 in that shape.
 
 | Route | Body | Returns |
 |---|---|---|
@@ -101,7 +103,7 @@ and the browser drops it on localhost: signing in locally shows the answer
 
 ```sh
 npm install
-npm test        # node --test: safeRedirect, themeFor, corsOrigin
+npm test        # node --test: safeRedirect, themeFor, corsOrigin; the routes and the page flow against a stand-in Reader
 npm run dev     # http://localhost:3050
 npm run build   # Nitro cloudflare-module preset → .output/
 ```

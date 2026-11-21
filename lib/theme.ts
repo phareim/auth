@@ -10,7 +10,7 @@ export const THEMES: readonly Theme[] = ['neon', 'paper']
 
 // <name>.phareim.no apps drawn in the house Tufte look.
 export const PAPER_APPS: readonly string[] = [
-  'reader', 'do', 'write', 'taste', 'dagbok', 'wiki', 'agora',
+  'reader', 'do', 'write', 'taste',
   'inbox', 'stats', 'health', 'chat', 'bil', '15',
 ]
 

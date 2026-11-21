@@ -16,7 +16,7 @@ export default defineEventHandler((event) => {
     if (origin) {
       setResponseHeader(event, 'access-control-allow-methods', CORS_METHODS)
       setResponseHeader(event, 'access-control-allow-headers', CORS_HEADERS)
-      setResponseHeader(event, 'access-control-max-age', '600')
+      setResponseHeader(event, 'access-control-max-age', 600)
     }
     setResponseStatus(event, 204)
     return ''
