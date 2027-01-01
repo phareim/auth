@@ -9,6 +9,10 @@ reader.phareim.no) is the identity provider: it keeps the users, the sessions
 and the `session_token` cookie (`Domain=.phareim.no`, httpOnly, 30 days).
 auth-web is a themed front for Reader's `/api/auth/*` endpoints.
 
+## Game profiles
+
+With `?game=1` the neon form uses a player name and password. Its only destination is https://phareim.no. The browser calls that host’s game API directly with credentials. It sets a host-only cookie. No Reader user or session is issued and auth-web stores nothing. Existing email users can switch to the normal sign-in.
+
 ## The page
 
 `https://auth.phareim.no/?redirect=…&theme=…&mode=…`

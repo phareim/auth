@@ -157,3 +157,22 @@ test('the theme follows ?theme=, then the redirect, and the toggle flips it', ()
   flow.toggleTheme()
   assert.equal(flow.theme.value, 'paper')
 })
+
+test('game signup posts only the handle and password to the portal and returns there', async () => {
+  const flow = open('/?game=1&mode=signup&redirect=https://reader.phareim.no/')
+  const savedFetch = globalThis.fetch
+  const calls: string[] = []
+  globalThis.fetch = async (url, init) => {
+    calls.push(String(url))
+    assert.equal(init?.credentials, 'include')
+    assert.deepEqual(JSON.parse(String(init?.body)), { username: 'Player_1', password: 'a long password 1' })
+    return Response.json({ user: { game: true } })
+  }
+  try {
+    Object.assign(flow.fields.value, { name: ' Player_1 ', password: 'a long password 1' })
+    await flow.submit()
+    assert.deepEqual(calls, ['https://phareim.no/api/game/sign-up'])
+    assert.deepEqual(left, ['https://phareim.no/'])
+    assert.equal(readerCalls.length, 0)
+  } finally { globalThis.fetch = savedFetch }
+})

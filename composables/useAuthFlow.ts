@@ -20,9 +20,14 @@ export function useAuthFlow() {
   const url = useRequestURL()
   const params = url.searchParams
 
-  const theme = useState<Theme>('theme', () => themeFor({ theme: params.get('theme'), redirect: params.get('redirect') }))
+  const game = params.get('game') === '1'
+  const theme = useState<Theme>('theme', () => game ? 'neon' : themeFor({ theme: params.get('theme'), redirect: params.get('redirect') }))
   const mode = useState<Mode>('mode', () => (params.get('mode') === 'signup' ? 'signup' : 'signin'))
-  const target = useState<string | null>('target', () => safeRedirect(params.get('redirect')))
+  const target = useState<string | null>('target', () => {
+    const dest = safeRedirect(params.get('redirect'))
+    if (!game) return dest
+    return dest && new URL(dest).origin === 'https://phareim.no' ? dest : 'https://phareim.no/'
+  })
   const stage = useState<Stage>('stage', () => 'form')
   const user = useState<AuthUser | null>('user', () => null)
   const error = useState<string | null>('error', () => null)
@@ -59,10 +64,13 @@ export function useAuthFlow() {
     window.location.assign(target.value)
   }
 
+  // The browser receives a host-only game cookie from the portal. The Reader relay never sees it.
+  const endpoint = game ? 'https://phareim.no/api/game' : '/api'
+  const credentials = game ? 'include' : 'same-origin'
   async function post(path: string, body?: object) {
-    const response = await fetch(`/api/${path}`, {
+    const response = await fetch(`${endpoint}/${path}`, {
       method: 'POST',
-      credentials: 'same-origin',
+      credentials,
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify(body ?? {}),
     })
@@ -73,7 +81,7 @@ export function useAuthFlow() {
 
   async function checkSession() {
     try {
-      const response = await fetch('/api/session', { credentials: 'same-origin', headers: { accept: 'application/json' } })
+      const response = await fetch(`${endpoint}/session`, { credentials, headers: { accept: 'application/json' } })
       if (!response.ok) return
       const data = await response.json()
       if (!data?.user) return
@@ -91,9 +99,12 @@ export function useAuthFlow() {
     error.value = null
     const f = fields.value
     try {
-      const data = mode.value === 'signup'
+      const data = game
+        ? await post(mode.value === 'signup' ? 'sign-up' : 'sign-in', { username: f.name.trim(), password: f.password })
+        : mode.value === 'signup'
         ? await post('sign-up', { email: f.email, password: f.password, name: f.name || undefined, inviteCode: f.inviteCode })
         : await post('sign-in', { email: f.email, password: f.password })
+      if (game && !data.user?.game) throw new Error('Could not start your game session.')
       user.value = data.user ?? null
       f.password = ''
       f.inviteCode = ''
@@ -124,7 +135,7 @@ export function useAuthFlow() {
   }
 
   return {
-    theme, mode, target, targetHost, stage, user, displayName, error, busy, fields,
+    game, theme, mode, target, targetHost, stage, user, displayName, error, busy, fields,
     setMode, toggleTheme, checkSession, submit, signOut,
   }
 }

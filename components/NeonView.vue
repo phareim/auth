@@ -4,22 +4,30 @@
 
     <main class="neon__main">
       <section class="px-box neon__card" aria-labelledby="auth-title">
-        <p class="px-text neon__brand">phareim.no</p>
+        <p class="px-text neon__brand">phareim.no{{ game ? " · Games" : "" }}</p>
 
         <template v-if="stage === 'form'">
           <h1 id="auth-title" class="px-text neon__title">{{ mode === 'signup' ? 'New account' : 'Sign in' }}</h1>
           <p class="neon__dest">
-            <template v-if="targetHost">Continue to <span class="neon__host">{{ targetHost }}</span></template>
+            <template v-if="game">Save your progress on phareim.no. No email needed.</template>
+            <template v-else-if="targetHost">Continue to <span class="neon__host">{{ targetHost }}</span></template>
             <template v-else>One account for every phareim.no app</template>
           </p>
 
           <form class="neon__form" @submit.prevent="submit">
-            <div v-if="mode === 'signup'" class="neon__field">
+            <div v-if="!game && mode === 'signup'" class="neon__field">
               <label for="name" class="px-text neon__label">Name <span class="neon__optional">optional</span></label>
               <input id="name" v-model="fields.name" class="neon__input" type="text" autocomplete="name" />
             </div>
 
-            <div class="neon__field">
+            <div v-if="game" class="neon__field">
+              <label for="handle" class="px-text neon__label">Player name</label>
+              <input id="handle" v-model="fields.name" class="neon__input" type="text" required
+                autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="24"
+                pattern="[A-Za-z0-9_]{3,24}" aria-describedby="handle-hint" />
+              <p id="handle-hint" class="neon__hint">3–24 letters (A–Z), digits or underscores. Save your password. There is no email reset.</p>
+            </div>
+            <div v-else class="neon__field">
               <label for="email" class="px-text neon__label">Email</label>
               <input
                 id="email" v-model="fields.email" class="neon__input" type="email" required
@@ -38,7 +46,7 @@
               <p v-if="mode === 'signup'" id="password-hint" class="neon__hint">{{ PASSWORD_HINT }}</p>
             </div>
 
-            <div v-if="mode === 'signup'" class="neon__field">
+            <div v-if="!game && mode === 'signup'" class="neon__field">
               <label for="invite" class="px-text neon__label neon__label--gold">Invite phrase</label>
               <input
                 id="invite" v-model="fields.inviteCode" class="neon__input" type="text" required
@@ -58,6 +66,7 @@
           <button type="button" class="px-btn neon__switch" @click="setMode(mode === 'signup' ? 'signin' : 'signup')">
             {{ mode === 'signup' ? 'Have an account? Sign in' : 'New here? Sign up' }}
           </button>
+          <a v-if="game" class="neon__host" :href="'/?theme=neon&redirect=' + encodeURIComponent(target || 'https://phareim.no/')">Sign in with an existing email account</a>
         </template>
 
         <template v-else-if="stage === 'signed-in'">
@@ -81,7 +90,7 @@
       </section>
     </main>
 
-    <button type="button" class="px-btn neon__look" aria-label="Switch to the paper look" @click="toggleTheme">
+    <button v-if="!game" type="button" class="px-btn neon__look" aria-label="Switch to the paper look" @click="toggleTheme">
       Paper
     </button>
   </div>
@@ -90,7 +99,7 @@
 <script setup lang="ts">
 import { PASSWORD_HINT } from '~/composables/useAuthFlow'
 
-const { mode, targetHost, target, stage, user, displayName, error, busy, fields, setMode, toggleTheme, submit, signOut } = useAuthFlow()
+const { game, mode, targetHost, target, stage, user, displayName, error, busy, fields, setMode, toggleTheme, submit, signOut } = useAuthFlow()
 </script>
 
 <style scoped>
